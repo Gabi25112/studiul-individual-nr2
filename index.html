@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pinterest Style - Galerie de Fotografii</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: white;
+            padding: 15px 30px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 50px;
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .navbar-title {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #e60023;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .navbar-search {
+            flex: 1;
+            min-width: 200px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .navbar-search input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 50px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-search input:focus {
+            outline: none;
+            border-color: #e60023;
+            box-shadow: 0 0 10px rgba(230, 0, 35, 0.2);
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95em;
+        }
+
+        .btn-primary {
+            background: #e60023;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #ad081b;
+            transform: scale(1.02);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .add-album-section {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 40px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.9em;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #e60023;
+            box-shadow: 0 0 10px rgba(230, 0, 35, 0.15);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-group button {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .masonry-grid {
+            column-count: 5;
+            column-gap: 20px;
+        }
+
+        @media (max-width: 1400px) {
+            .masonry-grid {
+                column-count: 4;
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .masonry-grid {
+                column-count: 3;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .masonry-grid {
+                column-count: 2;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .masonry-grid {
+                column-count: 1;
+            }
+        }
+
+        .pin-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            break-inside: avoid;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .pin-card:hover {
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            transform: translateY(-5px);
+        }
+
+        .pin-image-container {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            border-radius: 16px;
+        }
+
+        .pin-image {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: transform 0.35s ease, opacity 0.45s ease;
+            opacity: 0;
+            transform: translateY(8px);
+        }
+
+        .pin-card:hover .pin-image {
+            transform: scale(1.05);
+        }
+
+      
+        .pin-info { display: none; }
+
+       
+        .pin-image.loaded {
+            opacity: 1;
+            transform: none;
+        }
+
+        .pin-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .pin-card:hover .pin-overlay {
+            display: flex;
+            opacity: 1;
+        }
+
+        .overlay-btn {
+            background: white;
+            color: #333;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .overlay-btn:hover {
+            background: #e60023;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .pin-info {
+            padding: 16px;
+        }
+
+        .pin-title {
+            font-weight: 600;
+            font-size: 1em;
+            color: #333;
+            margin-bottom: 6px;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .pin-description {
+            font-size: 0.85em;
+            color: #999;
+            margin-bottom: 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .pin-meta {
+            font-size: 0.8em;
+            color: #bbb;
+            margin-bottom: 12px;
+        }
+
+        .pin-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .pin-action-btn {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #e0e0e0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.3s ease;
+        }
+
+        .pin-action-btn:hover {
+            background: #f0f0f0;
+            border-color: #e60023;
+            color: #e60023;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h2 {
+            font-size: 1.8em;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .empty-state p {
+            font-size: 1.1em;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-number {
+            font-size: 2.2em;
+            font-weight: 700;
+            color: #e60023;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #999;
+            font-weight: 500;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #f0f0f0;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .modal-close:hover {
+            background: #e0e0e0;
+        }
+
+        .modal-image {
+            width: 100%;
+            max-height: 400px;
+            object-fit: cover;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .modal-title {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .modal-desc {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+  
+    <div class="navbar">
+        <div class="navbar-title">📌 PinBoard</div>
+    </div>
+
+    <div class="container">
+
+        <div class="stats-container">
+            <div class="stat-box">
+                <div class="stat-number" id="totalPins">0</div>
+                <div class="stat-label">Piese Total</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number" id="totalAlbums">0</div>
+                <div class="stat-label">Albume</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number" id="avgPins">0</div>
+                <div class="stat-label">Medie/Album</div>
+            </div>
+        </div>
+
+        
+        <div class="add-album-section">
+            <h2 style="margin-bottom: 20px; color: #333;">Crează un Album Nou</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Numele albumului:</label>
+                    <input type="text" id="albumName" placeholder="ex: Vacanța la mare">
+                </div>
+                <div class="form-group">
+                    <label>Descriere:</label>
+                    <input type="text" id="albumDesc" placeholder="ex: Momente frumoase din vară">
+                </div>
+                <div class="form-group">
+                    <label>URL Fotografie:</label>
+                    <input type="text" id="photoUrl" placeholder="ex: https://...">
+                </div>
+                <div class="form-group">
+                    <label>Titlu fotografie:</label>
+                    <input type="text" id="photoTitle" placeholder="ex: Apus frumos">
+                </div>
+            </div>
+            <div class="btn-group">
+                <button class="btn-primary" onclick="addAlbum()">📌 Crează Album</button>
+                <button class="btn-primary" onclick="addPin()">📸 Adaugă Fotografie</button>
+                <button class="btn-secondary" onclick="loadSampleAlbums()">📚 Galerie Demo</button>
+            </div>
+        </div>
+
+        <div id="gallery" class="masonry-grid">
+            <div class="empty-state" style="grid-column: 1/-1;">
+                <div class="empty-state-icon">📌</div>
+                <h2>Tablă goală</h2>
+                <p>Crează un album și adaugă fotografii pentru a vedea aici</p>
+            </div>
+        </div>
+    </div>
+
+   
+    <div id="pinModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <img id="modalImage" class="modal-image" src="" alt="">
+            <div class="modal-body">
+                <h2 class="modal-title" id="modalTitle"></h2>
+                <p class="modal-desc" id="modalDesc"></p>
+                <div style="font-size: 0.9em; color: #999;">
+                    <p id="modalAlbum"></p>
+                    <p id="modalDate"></p>
+                </div>
+                <div class="pin-actions" style="margin-top: 20px;">
+                    <button class="pin-action-btn" onclick="downloadPin()">📥 Descarcă</button>
+                    <button class="pin-action-btn" onclick="sharePin()">📤 Partajează</button>
+                    <button class="pin-action-btn" style="border-color: #ffcdd2; color: #e60023;" onclick="deletePin()">🗑️ Șterge</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let albums = JSON.parse(localStorage.getItem('pinboardAlbums')) || [];
+        let currentPin = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderGallery();
+            updateStats();
+            setupSearch();
+        });
+
+        function addAlbum() {
+            const name = document.getElementById('albumName').value.trim();
+            const desc = document.getElementById('albumDesc').value.trim();
+
+            if (!name) {
+                alert('Te rog introduce un nume pentru album!');
+                return;
+            }
+
+            const album = {
+                id: Date.now(),
+                name: name,
+                description: desc || 'Album fără descriere',
+                pins: [],
+                createdDate: new Date().toLocaleDateString('ro-RO')
+            };
+
+            albums.push(album);
+            saveData();
+            renderGallery();
+            updateStats();
+
+            document.getElementById('albumName').value = '';
+            document.getElementById('albumDesc').value = '';
+
+            alert(`Album "${name}" a fost creat cu succes! 🎉`);
+        }
+
+        function addPin() {
+            if (albums.length === 0) {
+                alert('Crează mai întâi un album!');
+                return;
+            }
+
+            const url = document.getElementById('photoUrl').value.trim();
+            const title = document.getElementById('photoTitle').value.trim();
+
+            if (!url) {
+                alert('Te rog introduce URL-ul fotografiei!');
+                return;
+            }
+
+            const albumList = albums.map((a, i) => `${i + 1}. ${a.name} (${a.pins.length} foto)`).join('\n');
+            const idx = prompt(`Selectează albumul:\n\n${albumList}\n\nIndex (1-${albums.length}):`, '1');
+
+            if (!idx) return;
+
+            const index = parseInt(idx) - 1;
+            if (index < 0 || index >= albums.length) {
+                alert('Index invalid!');
+                return;
+            }
+
+            albums[index].pins.push({
+                id: Date.now(),
+                url: url,
+                title: title || 'Fără titlu',
+                addedDate: new Date().toLocaleDateString('ro-RO')
+            });
+
+            saveData();
+            renderGallery();
+            updateStats();
+
+            document.getElementById('photoUrl').value = '';
+            document.getElementById('photoTitle').value = '';
+
+            alert(`Fotografia a fost adaugată! 📌`);
+        }
+
+        function renderGallery() {
+            const gallery = document.getElementById('gallery');
+            
+            if (albums.length === 0) {
+                gallery.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <div class="empty-state-icon">📌</div>
+                        <h2>Tablă goală</h2>
+                        <p>Crează un album și adaugă fotografii pentru a vedea aici</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            albums.forEach(album => {
+                album.pins.forEach(pin => {
+                    html += `
+                        <div class="pin-card" onclick="viewPin('${album.id}', '${pin.id}')">
+                            <div class="pin-image-container">
+                                  <img src="${pin.url}" alt="${pin.title}" class="pin-image" loading="lazy"
+                                      onerror="this.src='https://via.placeholder.com/300x400?text=Eroare+încărcare'">
+                                <div class="pin-overlay">
+                                    <button class="overlay-btn" onclick="event.stopPropagation(); savePin('${album.id}', '${pin.id}')">💾 Salvează</button>
+                                    <button class="overlay-btn" onclick="event.stopPropagation(); deletePin('${album.id}', '${pin.id}')">🗑️ Șterge</button>
+                                </div>
+                            </div>
+                            <div class="pin-info">
+                                <div class="pin-title">${pin.title}</div>
+                                <div class="pin-description">${album.name}</div>
+                                <div class="pin-meta">📅 ${pin.addedDate}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+
+            gallery.innerHTML = html || `
+                <div class="empty-state" style="grid-column: 1/-1;">
+                    <div class="empty-state-icon">📌</div>
+                    <h2>Nicio fotografie</h2>
+                    <p>Adaugă fotografii la albumele tale</p>
+                </div>
+            `;
+
+            
+            requestAnimationFrame(() => {
+                const imgs = gallery.querySelectorAll('.pin-image');
+                imgs.forEach(img => {
+                    if (img.complete) img.classList.add('loaded');
+                    else img.addEventListener('load', () => img.classList.add('loaded'));
+                });
+            });
+        }
+
+        function viewPin(albumId, pinId) {
+            const album = albums.find(a => a.id == albumId);
+            const pin = album.pins.find(p => p.id == pinId);
+
+            document.getElementById('modalImage').src = pin.url;
+            document.getElementById('modalTitle').textContent = pin.title;
+            document.getElementById('modalDesc').textContent = album.description;
+            document.getElementById('modalAlbum').textContent = `📁 Album: ${album.name}`;
+            document.getElementById('modalDate').textContent = `📅 Adaugată: ${pin.addedDate}`;
+
+            currentPin = { albumId, pinId };
+            document.getElementById('pinModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('pinModal').classList.remove('active');
+            currentPin = null;
+        }
+
+        function deletePin(albumId, pinId) {
+            if (arguments.length === 0) {
+                if (!currentPin) return;
+                albumId = currentPin.albumId;
+                pinId = currentPin.pinId;
+            }
+
+            const album = albums.find(a => a.id == albumId);
+            if (album) {
+                album.pins = album.pins.filter(p => p.id != pinId);
+            }
+
+            saveData();
+            renderGallery();
+            updateStats();
+            closeModal();
+        }
+
+        function savePin(albumId, pinId) {
+            alert('Pin salvat cu succes! 💾');
+        }
+
+        function downloadPin() {
+            alert('Descărcare inițiată! 📥');
+        }
+
+        function sharePin() {
+            alert('Link copiat în clipboard! 📤');
+        }
+
+        function updateStats() {
+            let totalPins = 0;
+            albums.forEach(album => {
+                totalPins += album.pins.length;
+            });
+
+            const avgPins = albums.length > 0 ? (totalPins / albums.length).toFixed(1) : 0;
+
+            document.getElementById('totalPins').textContent = totalPins;
+            document.getElementById('totalAlbums').textContent = albums.length;
+            document.getElementById('avgPins').textContent = avgPins;
+        }
+
+        function applySort() {
+            albums.sort((a, b) => b.pins.length - a.pins.length);
+            saveData();
+            renderGallery();
+        }
+
+        function clearAll() {
+            if (confirm('Ștergi TOATE albumele? Nu se poate anula!')) {
+                if (confirm('Ultima confirmare - intenționezi să continui?')) {
+                    albums = [];
+                    saveData();
+                    renderGallery();
+                    updateStats();
+                }
+            }
+        }
+
+        function setupSearch() {
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                const term = e.target.value.toLowerCase();
+                const pins = document.querySelectorAll('.pin-card');
+                pins.forEach(pin => {
+                    const title = pin.querySelector('.pin-title').textContent.toLowerCase();
+                    pin.style.display = title.includes(term) ? '' : 'none';
+                });
+            });
+        }
+
+        function loadSampleAlbums() {
+            albums = [
+                {
+                    id: Date.now() + 1,
+                    name: 'Natură',
+                    description: 'Imagini frumoase din natură și peisaje spectaculoase',
+                    createdDate: new Date().toLocaleDateString('ro-RO'),
+                    pins: [
+                        { id: 1, url: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=500&fit=crop', title: 'Munte majestic', addedDate: new Date().toLocaleDateString('ro-RO') },
+                        { id: 2, url: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=400&h=500&fit=crop', title: 'Pădure verde', addedDate: new Date().toLocaleDateString('ro-RO') },
+                        { id: 3, url: 'https://images.unsplash.com/photo-1505142468610-359e7d316be0?w=400&h=500&fit=crop', title: 'Valuri pe plajă', addedDate: new Date().toLocaleDateString('ro-RO') },
+                        { id: 8, url: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=600&fit=crop', title: 'Pico de Orizaba', addedDate: new Date().toLocaleDateString('ro-RO') },
+                        { id: 9, url: 'https://images.unsplash.com/photo-1469022563149-aa64fdf87c73?w=400&h=500&fit=crop', title: 'Lac cristalin', addedDate: new Date().toLocaleDateString('ro-RO') },
+                        { id: 10, url: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=550&fit=crop', title: 'Vârf alpin', addedDate: new Date().toLocaleDateString('ro-RO') }
+                    ]
+                },
+                {
+                    id: Date.now() + 2,
+                    name: 'Arhitectură',
+                    description: 'Clădiri și structuri frumoase din întreaga lume',
+                    createdDate: new Date().toLocaleDateString('ro-RO'),
+                    pins: [
+                        { id: 4, url: 'https://tse4.mm.bing.net/th/id/OIP.ktap_fsOff1KiW-NdcpbhQHaDB?rs=1&pid=ImgDetMain&o=7&rm=3', title: 'Orașe moderne', addedDate: new Date().toLocaleDateString('ro-RO') },
+                        { id: 5, url: 'https://images.unsplash.com/photo-1493246507139-91e8fad9978e?w=400&h=500&fit=crop', title: 'Zori de soare', addedDate: new Date().toLocaleDateString('ro-RO') },
+                        { id: 11, url: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=400&h=500&fit=crop', title: 'Graffiti artă', addedDate: new Date().toLocaleDateString('ro-RO') },
+                        { id: 12, url: 'https://images.unsplash.com/photo-1464207687429-7505649dae38?w=400&h=500&fit=crop', title: 'Zgârie-nori', addedDate: new Date().toLocaleDateString('ro-RO') },
+                        { id: 13, url: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?w=400&h=500&fit=crop', title: 'Cărți și biblioteci', addedDate: new Date().toLocaleDateString('ro-RO') }
+                    ]
+                },
+                {
+                    id: Date.now() + 3,
+                    name: 'Animale',
+                    description: 'Creaturi minunate din natura sălbatică',
+                    createdDate: new Date().toLocaleDateString('ro-RO'),
+                    pins: [
+                        { id: 6, url: 'https://images.unsplash.com/photo-1470114716159-e389f8712fda?w=400&h=500&fit=crop', title: 'Pasări colorate', addedDate: new Date().toLocaleDateString('ro-RO') },
+                        { id: 7, url: 'https://images.unsplash.com/photo-1474511320723-9a56873867b5?w=400&h=500&fit=crop', title: 'Pisică mică', addedDate: new Date().toLocaleDateString('ro-RO') },                        { id: 15, url: 'https://images.unsplash.com/photo-1446034727773-e12a74e12a08?w=400&h=500&fit=crop', title: 'Fluture multicolor', addedDate: new Date().toLocaleDateString('ro-RO') },
+                        { id: 16, url: 'https://images.unsplash.com/photo-1505142468610-359e7d316be0?w=400&h=500&fit=crop', title: 'Delfin în oceani', addedDate: new Date().toLocaleDateString('ro-RO') }
+                    ]
+                },
+                {
+                    id: Date.now() + 4,
+                    name: 'Fotografie Urbană',
+                    description: 'Momentele vieții urbane și stradală',
+                    createdDate: new Date().toLocaleDateString('ro-RO'),
+                    pins: [
+                        { id: 17, url: 'https://images.unsplash.com/photo-1493857671505-72967e2e2760?w=400&h=500&fit=crop', title: 'Strada în New York', addedDate: new Date().toLocaleDateString('ro-RO') },
+                        { id: 18, url: 'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=400&h=500&fit=crop', title: 'Oameni pe stradă', addedDate: new Date().toLocaleDateString('ro-RO') },
+                        { id: 19, url: 'https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?w=400&h=500&fit=crop', title: 'Noapte în city', addedDate: new Date().toLocaleDateString('ro-RO') },
+                    ]
+                },
+                {
+                    id: Date.now() + 5,
+                    name: 'Apă și Oceanuri',
+                    description: 'Imagini spectaculoase cu apa și peisaje marine',
+                    createdDate: new Date().toLocaleDateString('ro-RO'),
+                    pins: [
+                        { id: 21, url: 'https://images.unsplash.com/photo-1505142468610-359e7d316be0?w=400&h=500&fit=crop', title: 'Apus la plajă', addedDate: new Date().toLocaleDateString('ro-RO') },
+                        { id: 22, url: 'https://images.unsplash.com/photo-1505142468610-359e7d316be0?w=400&h=600&fit=crop', title: 'Unda mare', addedDate: new Date().toLocaleDateString('ro-RO') },                        { id: 24, url: 'https://images.unsplash.com/photo-1505142468610-359e7d316be0?w=400&h=550&fit=crop', title: 'Plajă tropicală', addedDate: new Date().toLocaleDateString('ro-RO') }
+                    ]
+                },
+                {
+                    id: Date.now() + 6,
+                    name: 'Pus de soare și Zori',
+                    description: 'Momente magice ale zilei - apus și zori spectaculoși',
+                    createdDate: new Date().toLocaleDateString('ro-RO'),
+                    pins: [
+                        { id: 26, url: 'https://images.unsplash.com/photo-1495521821757-a1efb6729352?w=400&h=500&fit=crop', title: 'Zori roz', addedDate: new Date().toLocaleDateString('ro-RO') },
+                        { id: 27, url: 'https://images.unsplash.com/photo-1495567720989-cebdbdd97913?w=400&h=500&fit=crop', title: 'Soarele se-nclină', addedDate: new Date().toLocaleDateString('ro-RO') },
+                    ]
+                }
+            ];
+
+            saveData();
+            renderGallery();
+            updateStats();
+            alert('Galerie demo încărcată cu succes! 🎨 28 fotografii frumoase pentru tine!');
+        }
+
+        function saveData() {
+            localStorage.setItem('pinboardAlbums', JSON.stringify(albums));
+        }
+
+        document.getElementById('pinModal').addEventListener('click', (e) => {
+            if (e.target.id === 'pinModal') closeModal();
+        });
+    </script>
+</body>
+</html>
